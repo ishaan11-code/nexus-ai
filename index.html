@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<meta name="description" content="NEXUS AI - your personal AI workspace">
+<link rel="manifest" href="manifest.webmanifest">
+<title>NEXUS AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#121729;--panel2:#1a2035;--line:#2b3450;--text:#f3f5ff;--muted:#9ba6c3;--accent:#9585ff;--cyan:#65d9ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#29214c 0,transparent 48%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #ffffff12;position:sticky;top:0;background:#090b14eF;backdrop-filter:blur(14px);z-index:3}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:2px}.orb{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a69aff 20%,#5849b9 55%,#11172c 75%);box-shadow:0 0 22px #9585ff88}
+button,input,textarea{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(110deg,#7566e9,#4b8fca);border:0;font-weight:700}.iconbtn{width:40px;height:40px;padding:0;font-size:18px}
+main{max-width:850px;margin:auto;padding:18px 14px 150px}.welcome{text-align:center;padding:28px 10px 22px}.welcome .bigorb{width:100px;height:100px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a69aff 12%,#6150c8 43%,#17203e 72%);box-shadow:0 0 55px #7667ef66, inset 0 0 20px #fff6}.welcome h1{font-size:29px;margin:0 0 8px}.welcome p{color:var(--muted);margin:0}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0 22px}.quick button{text-align:left;padding:14px;background:#151b2e}.quick b{display:block;margin-bottom:4px}.quick small{color:var(--muted)}
+#chat{display:flex;flex-direction:column;gap:14px}.msg{max-width:94%;padding:13px 15px;border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#34305f;border:1px solid #6559a7}.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}.msg img{max-width:100%;border-radius:10px;margin-top:8px}.msg .who{font-size:11px;color:var(--muted);margin-bottom:5px;letter-spacing:.5px}.typing{color:var(--muted);font-style:italic}
+.composer{position:fixed;bottom:0;left:0;right:0;padding:10px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#090b14 18%);z-index:4}.composebox{max-width:850px;margin:auto;background:#151b2c;border:1px solid #394361;border-radius:19px;padding:9px;box-shadow:0 10px 40px #0008}.composebox textarea{width:100%;resize:none;background:transparent;border:0;outline:0;color:var(--text);padding:8px;min-height:48px;max-height:130px}.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.tools .spacer{flex:1}.hint{text-align:center;color:#76819d;font-size:11px;margin-top:7px}
+#status{font-size:12px;color:var(--muted);padding:0 4px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}.panel h2{font-size:17px;margin:0 0 10px}.panel p,.panel li{color:var(--muted);font-size:13px;line-height:1.5}.field{display:block;width:100%;padding:12px;margin:7px 0 12px;border:1px solid var(--line);border-radius:10px;background:#0c1120;color:var(--text)}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}.hidden{display:none!important}a{color:#b7afff}
+#settings{display:none}#settings.open{display:block}#chatview.hide{display:none}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="orb"></span><span>NEXUS AI</span></div><div class="row"><button class="iconbtn" id="newChat" title="New chat">＋</button><button class="iconbtn" id="settingsBtn" title="Settings">⚙</button></div></header>
+<main>
+<section id="chatview">
+<div class="welcome" id="welcome"><div class="bigorb"></div><h1>Your AI. Your space.</h1><p>Ask anything, attach files, or talk naturally.</p></div>
+<div class="quick" id="quick">
+<button data-prompt="Explain a difficult topic simply, with an example."><b>✦ Learn something</b><small>Clear explanations</small></button>
+<button data-prompt="Help me plan my day and prioritize tasks."><b>◷ Plan my day</b><small>Organize your work</small></button>
+<button data-prompt="Brainstorm five creative project ideas."><b>✧ Brainstorm</b><small>Explore ideas</small></button>
+<button data-prompt="Review this image or file and explain what you see."><b>▧ Analyze a file</b><small>Use the attachment button</small></button>
+</div>
+<div id="chat"></div>
+</section>
+<section id="settings">
+<div class="panel"><h2>AI connection</h2><p>Create a Gemini API key in Google AI Studio, then paste it here. Free quotas and model availability are controlled by Google.</p><p><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Get a Gemini API key ↗</a></p><label for="apiKey">Gemini API key</label><input class="field" id="apiKey" type="password" autocomplete="off" placeholder="Paste your API key"><label for="model">Model name</label><input class="field" id="model" value="gemini-2.5-flash"><button class="primary" id="saveSettings">Save settings</button></div>
+<div class="panel"><h2>On-device data</h2><p>Chats and settings are stored in this browser on this phone. Clearing browser/site data can erase them. Export a backup regularly.</p><div class="row"><button id="exportData">Export chat backup</button><button id="clearData">Clear chats</button></div></div>
+<div class="panel"><h2>Capabilities & limits</h2><ul><li>Chat and image understanding: supported through the connected Gemini model.</li><li>Documents: text files can be attached. PDFs and videos can be selected, but this starter does not yet extract/analyze their contents.</li><li>Voice: tap the microphone to dictate; spoken replies use Android/browser text-to-speech.</li><li>Image/video generation and video enhancement: require a separate provider/API. No unlimited free provider is bundled.</li><li>Plugins: this build has a safe extension point, but does not execute arbitrary third-party plugins.</li><li>Background always-listening wake word: not supported by a normal browser PWA. Android native foreground-service implementation is needed.</li></ul></div>
+<div class="panel"><button id="backBtn">← Back to chat</button></div>
+</section>
+</main>
+<div class="composer" id="composer">
+<div class="composebox">
+<textarea id="prompt" placeholder="Message NEXUS..." rows="1"></textarea>
+<div class="tools"><button id="attachBtn" title="Attach photo or file">＋ Attach</button><input id="fileInput" type="file" accept="image/*,.txt,.md,.csv,.json,.pdf,video/*" multiple class="hidden"><button id="micBtn" title="Voice input">🎙</button><button id="speakBtn" title="Toggle spoken replies">🔊</button><span class="spacer"></span><button class="primary" id="sendBtn">Send ➤</button></div>
+<div id="status">Ready · Add your API key in Settings</div>
+</div><div class="hint">NEXUS can make mistakes. Don't upload private or sensitive files.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const state={history:[],files:[],speaking:true,busy:false};
+const KEY='nexus_gemini_key', MODEL='nexus_gemini_model', HISTORY='nexus_chat_v1';
+function load(){try{state.history=JSON.parse(localStorage.getItem(HISTORY)||'[]')}catch{state.history=[]} $('apiKey').value=localStorage.getItem(KEY)||'';$('model').value=localStorage.getItem(MODEL)||'gemini-2.5-flash';render()}
+function persist(){localStorage.setItem(HISTORY,JSON.stringify(state.history.slice(-80)))}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const box=$('chat');box.innerHTML='';state.history.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.role==='user'?'user':'ai');d.innerHTML='<div class="who">'+(m.role==='user'?'YOU':'NEXUS')+'</div>'+escapeHtml(m.text||'');box.appendChild(d)});$('welcome').classList.toggle('hidden',state.history.length>0);$('quick').classList.toggle('hidden',state.history.length>0);window.scrollTo(0,document.body.scrollHeight)}
+function setStatus(s){$('status').textContent=s}
+function fileToBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(file)})}
+$('attachBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{state.files=[];for(const f of [...e.target.files]){if(f.size>12*1024*1024){setStatus(f.name+' is over 12 MB; skipped.');continue}const item={name:f.name,type:f.type,size:f.size};if(f.type.startsWith('image/'))item.data=await fileToBase64(f);else if(f.type.startsWith('text/')||/\.(txt|md|csv|json)$/i.test(f.name))item.text=await f.text();state.files.push(item)}setStatus(state.files.length+' file(s) attached. Images and text files can be sent; PDFs/videos are selected but not parsed in this starter.');};
+async function send(){if(state.busy)return;const prompt=$('prompt').value.trim();if(!prompt&&!state.files.length)return;const key=localStorage.getItem(KEY);if(!key){setStatus('Add your Gemini API key in Settings first.');$('settingsBtn').click();return}
+const files=state.files.slice();const display=prompt+(files.length?'\n[Attachments: '+files.map(f=>f.name).join(', ')+']':'');
+state.history.push({role:'user',text:display});render();$('prompt').value='';state.files=[];$('fileInput').value='';state.busy=true;$('sendBtn').disabled=true;setStatus('NEXUS is thinking…');
+const parts=[];if(prompt)parts.push({text:prompt});for(const f of files){if(f.data)parts.push({inline_data:{mime_type:f.type,data:f.data}});else if(f.text)parts.push({text:'File '+f.name+':\n'+f.text});else parts.push({text:'The user selected '+f.name+' ('+f.type+'), but this app cannot read this file type yet.'})}
+const contents=[];for(const m of state.history.slice(-16)){if(m.role==='user')contents.push({role:'user',parts:[{text:m.text}]});else contents.push({role:'model',parts:[{text:m.text}]})}
+contents[contents.length-1]={role:'user',parts};
+try{const model=localStorage.getItem(MODEL)||'gemini-2.5-flash';const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:'You are NEXUS, a helpful, honest, safe personal AI assistant. Be clear and practical. Never claim to have performed actions you cannot perform.'}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}})});const data=await res.json();if(!res.ok)throw new Error(data.error?.message||'API request failed ('+res.status+')');const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'I did not receive a text response.';state.history.push({role:'model',text:answer});persist();render();setStatus('Ready');if(state.speaking)speak(answer)}catch(err){state.history.push({role:'model',text:'Connection error: '+err.message+'\nCheck your API key, model name and internet connection.'});persist();render();setStatus('Request failed')}finally{state.busy=false;$('sendBtn').disabled=false}}
+$('sendBtn').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()});
+$('settingsBtn').onclick=()=>{$('settings').classList.add('open');$('chatview').classList.add('hide');$('composer').classList.add('hidden')};
+$('backBtn').onclick=()=>{$('settings').classList.remove('open');$('chatview').classList.remove('hide');$('composer').classList.remove('hidden')};
+$('saveSettings').onclick=()=>{localStorage.setItem(KEY,$('apiKey').value.trim());localStorage.setItem(MODEL,$('model').value.trim()||'gemini-2.5-flash');setStatus('Settings saved on this device.');$('backBtn').click()};
+$('newChat').onclick=()=>{if(state.history.length&&!confirm('Start a new chat? Current chat remains in the exported backup only.'))return;state.history=[];persist();render()};
+function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1; speechSynthesis.speak(u)}
+$('speakBtn').onclick=()=>{state.speaking=!state.speaking;$('speakBtn').textContent=state.speaking?'🔊':'🔇';setStatus('Spoken replies '+(state.speaking?'on':'off'))};
+$('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus('Voice dictation is not supported in this browser. Try Chrome.');return}const r=new SR();r.lang=navigator.language||'en-IN';r.interimResults=false;r.onresult=e=>{$('prompt').value+=($('prompt').value?' ':'')+e.results[0][0].transcript};r.onerror=e=>setStatus('Voice input: '+e.error);r.start();setStatus('Listening… tap the microphone permission prompt if shown.')};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state.history,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nexus-chat-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('clearData').onclick=()=>{if(confirm('Delete all saved NEXUS chats from this browser?')){state.history=[];persist();render()}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+load();
+</script>
+</body></html>
