@@ -73,7 +73,33 @@ $('settingsBtn').onclick=()=>{$('settings').classList.add('open');$('chatview').
 $('backBtn').onclick=()=>{$('settings').classList.remove('open');$('chatview').classList.remove('hide');$('composer').classList.remove('hidden')};
 $('saveSettings').onclick=()=>{localStorage.setItem(KEY,$('apiKey').value.trim());localStorage.setItem(MODEL,$('model').value.trim()||'gemini-2.5-flash');setStatus('Settings saved on this device.');$('backBtn').click()};
 $('newChat').onclick=()=>{if(state.history.length&&!confirm('Start a new chat? Current chat remains in the exported backup only.'))return;state.history=[];persist();render()};
-function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1; speechSynthesis.speak(u)}
+function speak(t) {
+if (!('speechSynthesis' in window)) return;
+
+speechSynthesis.cancel();
+
+const u = new SpeechSynthesisUtterance(t);
+const voices = speechSynthesis.getVoices();
+
+const britishVoices = voices.filter(v =>
+v.lang && v.lang.toLowerCase().startsWith('en-gb')
+);
+
+const maleVoice = britishVoices.find(v =>
+/male|daniel|oliver|george/i.test(v.name)
+);
+
+u.voice = maleVoice || britishVoices[0] || voices.find(v =>
+v.lang && v.lang.toLowerCase().startsWith('en')
+) || null;
+
+u.lang = 'en-GB';
+u.rate = 0.92;
+u.pitch = 0.78;
+u.volume = 1;
+
+speechSynthesis.speak(u);
+}
 $('speakBtn').onclick=()=>{state.speaking=!state.speaking;$('speakBtn').textContent=state.speaking?'🔊':'🔇';setStatus('Spoken replies '+(state.speaking?'on':'off'))};
 $('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus('Voice dictation is not supported in this browser. Try Chrome.');return}const r=new SR();r.lang=navigator.language||'en-IN';r.interimResults=false;r.onresult=e=>{$('prompt').value+=($('prompt').value?' ':'')+e.results[0][0].transcript};r.onerror=e=>setStatus('Voice input: '+e.error);r.start();setStatus('Listening… tap the microphone permission prompt if shown.')};
 $('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state.history,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nexus-chat-backup.json';a.click();URL.revokeObjectURL(a.href)};
